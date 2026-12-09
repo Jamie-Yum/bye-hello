@@ -36,9 +36,21 @@
       <div><h3>${E(e.title)}</h3>
         <div class="meta">${[BH.date(e.starts_on), e.time_text, e.place].filter(Boolean).map(E).join(' · ')}</div>
         <p>${E(e.summary)}</p>
-        ${(e.photos || []).length ? `<div class="photos">${e.photos.map(u => `<img src="${E(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
+        ${(e.photos || []).length ? `<div class="photos">${e.photos.slice(0, 6).map((u, i) => `<button data-e="${E(e.id)}" data-i="${i}"><img src="${E(u)}" alt="${E(e.title)} 사진 ${i + 1}" loading="lazy">${i === 5 && e.photos.length > 6 ? `<span class="more">+${e.photos.length - 6}</span>` : ''}</button>`).join('')}</div>` : ''}
       </div>
     </article>`).join('') : '<p class="sec-desc">아직 기록이 없습니다.</p>';
+  document.querySelectorAll('.photos button').forEach(b => b.onclick = () => {
+    const e = done.find(x => x.id === b.dataset.e); let i = +b.dataset.i;
+    const lb = document.createElement('div'); lb.className = 'lb';
+    lb.innerHTML = '<img><button class="x" aria-label="닫기">×</button><button class="pv" aria-label="이전">‹</button><button class="nx" aria-label="다음">›</button><div class="cap"></div>';
+    const show = () => { lb.querySelector('img').src = e.photos[i]; lb.querySelector('.cap').textContent = `${e.title} · ${i + 1} / ${e.photos.length}`; };
+    const go = d => { i = (i + d + e.photos.length) % e.photos.length; show(); };
+    const close = () => { lb.remove(); document.removeEventListener('keydown', key); };
+    const key = k => k.key === 'Escape' ? close() : k.key === 'ArrowLeft' ? go(-1) : k.key === 'ArrowRight' ? go(1) : 0;
+    lb.onclick = k => { if (k.target === lb) close(); };
+    lb.querySelector('.x').onclick = close; lb.querySelector('.pv').onclick = () => go(-1); lb.querySelector('.nx').onclick = () => go(1);
+    document.addEventListener('keydown', key); document.body.append(lb); show();
+  });
 })();
 </script>
 </body>
