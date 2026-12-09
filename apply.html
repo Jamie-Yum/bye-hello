@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모임 신청 — 바이,헬로.</title>
+<meta property="og:title" content="모임 신청 — 바이,헬로.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./">bye<i>,</i> hello.</a>
+  <nav><a href="./#now">모임 신청</a><a href="history.html">지난 모임</a></nav>
+</div></header>
+
+<section><div class="wrap">
+  <div class="sec-label">Apply</div>
+  <h2 class="sec-title" id="title">모임 신청</h2>
+  <div id="body"><p class="sec-desc">불러오는 중…</p></div>
+</div></section>
+
+<script src="site.js"></script>
+<script>
+(async () => {
+  const E = BH.esc, body = document.getElementById('body');
+  const id = new URLSearchParams(location.search).get('e');
+  const ev = (await BH.events()).find(e => e.id === id);
+  if (!ev || ev.status !== 'open') {
+    body.innerHTML = `<p class="sec-desc">지금 신청할 수 있는 모임이 아닙니다.</p><p style="margin-top:20px"><a class="btn" href="./#now">다가오는 모임 보기</a></p>`;
+    return;
+  }
+  document.getElementById('title').textContent = ev.title + ' 신청';
+  body.innerHTML = `
+    <form class="form" id="f">
+      <div class="summary-box">
+        <b>${E(ev.title)}</b><br>
+        ${BH.date(ev.starts_on) || '일시 추후 안내'} ${E(ev.time_text || '')}<br>
+        ${E(ev.place || '')} · 참가비 ${BH.won(ev.fee)}
+      </div>
+      <label for="name">이름</label><input id="name" required maxlength="40" autocomplete="name">
+      <label for="phone">연락처 <small>안내 문자를 보내 드려요</small></label><input id="phone" required inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
+      <label for="expect">이번 모임에 기대하는 점 <small>선택</small></label><textarea id="expect" maxlength="1000" placeholder="올해 꼭 돌아보고 싶은 일, 함께 나누고 싶은 이야기 등"></textarea>
+      <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input type="checkbox" id="agree" required> 모임 안내를 위해 이름·연락처를 수집하며, 모임 안내 외의 용도로 쓰지 않습니다. ${ev.refund ? E(ev.refund) + '. ' : ''}위 내용에 동의합니다.</label>
+      <button class="btn" id="go">신청하기</button>
+      <div id="m"></div>
+    </form>`;
+  document.getElementById('f').onsubmit = async ev2 => {
+    ev2.preventDefault();
+    const go = document.getElementById('go'), m = document.getElementById('m'), v = k => document.getElementById(k).value.trim();
+    if (BH.isDemo) { m.innerHTML = '<div class="msg err">미리보기 모드라 신청이 저장되지 않습니다.</div>'; return; }
+    go.disabled = true; go.textContent = '보내는 중…';
+    try {
+      const r = await BH.rpc('bh_apply', { eid: ev.id, name: v('name'), phone: v('phone'), expect: v('expect'), hp: v('hp') });
+      body.innerHTML = `<div class="form" style="text-align:center"><h3 class="sec-title" style="font-size:26px">신청이 접수되었습니다</h3>
+        <p class="sec-desc" style="margin:0 auto;white-space:pre-line">${E(r.notice || '확인 후 참가 확정과 참가비 안내를 문자로 보내 드립니다.')}</p>
+        <p style="margin-top:26px"><a class="btn ghost" href="./">처음으로</a></p></div>`;
+    } catch (e) {
+      m.innerHTML = `<div class="msg err">${E(e.message)}</div>`; go.disabled = false; go.textContent = '신청하기';
+    }
+  };
+})();
+</script>
+</body>
+</html>

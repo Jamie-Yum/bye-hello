@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 — 바이,헬로.</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  .adm { display: grid; grid-template-columns: 280px 1fr; gap: 22px; padding: 30px 0 80px; }
+  @media (max-width: 860px) { .adm { grid-template-columns: 1fr; } }
+  .side .item { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font: inherit; }
+  .side .item.on { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+  .side .item small { display: block; color: var(--sub); font-size: 12px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px; margin-bottom: 18px; }
+  .panel h2 { font-size: 18px; color: var(--navy); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; }
+  .fg .full { grid-column: 1 / -1; }
+  .fg label { font-size: 13px; color: var(--sub); display: block; margin-bottom: 4px; }
+  .fg input, .fg select, .fg textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; }
+  .fg textarea { min-height: 70px; }
+  .sm { padding: 8px 14px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--sub); font-weight: 500; font-size: 13px; }
+  td select, td input { font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+  .cnt { font-size: 13px; color: var(--sub); font-weight: 400; }
+  .x { background: none; border: 0; color: #b3261e; cursor: pointer; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./">bye<i>,</i> hello. <span style="font-size:13px;color:var(--sub)">관리자</span></a>
+  <nav><a href="./" target="_blank">사이트 보기</a><a href="#" id="logout" hidden>로그아웃</a></nav>
+</div></header>
+
+<div class="wrap">
+  <form class="form" id="login" style="max-width:400px">
+    <h2 class="sec-title" style="font-size:24px">관리자 로그인</h2>
+    <label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password" required>
+    <button class="btn">들어가기</button><div id="lm"></div>
+  </form>
+
+  <div class="adm" id="app" hidden>
+    <aside class="side">
+      <button class="btn sm" id="new" style="width:100%;justify-content:center;margin-bottom:14px">+ 새 모임</button>
+      <div id="evList"></div>
+      <details style="margin-top:20px;font-size:14px"><summary>비밀번호 바꾸기</summary>
+        <div class="fg" style="grid-template-columns:1fr;margin-top:10px"><input type="password" id="npw" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password"><button class="btn sm" id="chpw">바꾸기</button></div>
+      </details>
+    </aside>
+    <main>
+      <div class="panel" id="edit"></div>
+      <div class="panel" id="apps"></div>
+    </main>
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script>
+const E = BH.esc, $ = id => document.getElementById(id);
+let PW = sessionStorage.getItem('bh_pw') || '', EVENTS = [], CUR = null;
+const call = (fn, a = {}) => BH.rpc(fn, { pw: PW, ...a });
+const FIELDS = [
+  ['no', '회차', 'number'], ['status', '상태', 'status'], ['title', '모임 이름', 'text', 'full'], ['kind', '종류 (연말회고·신년계획…)', 'text'],
+  ['starts_on', '날짜', 'date'], ['time_text', '시간 (예: 13:00~17:00)', 'text'], ['deadline', '신청 마감일', 'date'],
+  ['place', '장소', 'text'], ['place_url', '장소 지도 링크', 'text'], ['capacity', '정원', 'number'], ['fee', '참가비(원)', 'number'],
+  ['summary', '소개 문구', 'area', 'full'], ['program', '진행 순서 (한 줄에 하나)', 'lines', 'full'], ['provides', '제공 (워크북·간식…)', 'text'],
+  ['refund', '환불 규정', 'text'], ['notice', '신청 완료 후 안내 (입금 계좌 등 · 신청자에게만 보임)', 'area', 'full'], ['photos', '사진 주소 (한 줄에 하나)', 'lines', 'full']
+];
+
+async function login(pw) {
+  try { PW = pw; EVENTS = await call('bh_admin_events'); sessionStorage.setItem('bh_pw', pw); $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; pick(CUR?.id || EVENTS[0]?.id); }
+  catch (e) { sessionStorage.removeItem('bh_pw'); PW = ''; $('lm').innerHTML = `<div class="msg err">${e.message === 'unauthorized' ? '비밀번호가 맞지 않습니다' : E(e.message)}</div>`; }
+}
+$('login').onsubmit = e => { e.preventDefault(); login($('pw').value); };
+$('logout').onclick = e => { e.preventDefault(); sessionStorage.removeItem('bh_pw'); location.reload(); };
+if (PW) login(PW);
+
+function side() {
+  $('evList').innerHTML = EVENTS.map(e => `<button class="item${CUR?.id === e.id ? ' on' : ''}" data-id="${e.id}">${e.no ? e.no + '. ' : ''}${E(e.title)}<small>${BH.statusLabel[e.status]} · ${BH.date(e.starts_on) || '날짜 미정'}${e.taken ? ' · 신청 ' + e.taken : ''}</small></button>`).join('');
+  $('evList').querySelectorAll('.item').forEach(b => b.onclick = () => pick(b.dataset.id));
+}
+
+function pick(id) {
+  CUR = EVENTS.find(e => e.id === id) || { status: 'soon', capacity: 10, fee: 30000, program: [], photos: [], refund: '모임 1일 전·당일 취소는 환불 불가', provides: '워크북, 간식, 음료' };
+  side();
+  const v = k => Array.isArray(CUR[k]) ? CUR[k].join('\n') : (CUR[k] ?? '');
+  $('edit').innerHTML = `<h2>${CUR.id ? '모임 정보' : '새 모임'} ${CUR.id ? `<a class="sm" href="apply.html?e=${CUR.id}" target="_blank">신청 페이지 ↗</a>` : ''}</h2>
+    <div class="fg">${FIELDS.map(([k, l, t, w]) => `<div class="${w || ''}"><label>${l}</label>${
+      t === 'status' ? `<select id="f_${k}">${Object.entries(BH.statusLabel).map(([s, n]) => `<option value="${s}"${CUR.status === s ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+      : t === 'area' || t === 'lines' ? `<textarea id="f_${k}">${E(v(k))}</textarea>`
+      : `<input id="f_${k}" type="${t}" value="${E(v(k))}">`}</div>`).join('')}</div>
+    <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" id="save">저장</button>${CUR.id ? '<button class="btn ghost sm" id="del">모임 삭제</button>' : ''}<span id="sm"></span></p>
+    <p class="cnt" style="margin-top:10px">상태: 준비 중 = 홈에 '준비 중' 카드 · 모집 중 = 신청 받기 · 모집 마감 = 신청 막기 · 종료 = 지난 모임에 기록 · 숨김 = 안 보임</p>`;
+  $('save').onclick = save;
+  if (CUR.id) $('del').onclick = async () => { if (!confirm(`'${CUR.title}'과 신청자 명단을 모두 삭제할까요? 되돌릴 수 없습니다.`)) return; await call('bh_event_delete', { rid: CUR.id }); CUR = null; reload(); };
+  apps();
+}
+
+async function save() {
+  const d = { id: CUR.id || '' };
+  FIELDS.forEach(([k, , t]) => { const x = $('f_' + k).value; d[k] = t === 'lines' ? x.split('\n').map(s => s.trim()).filter(Boolean) : x; });
+  if (!d.title.trim()) return $('sm').innerHTML = '<span style="color:#b3261e">모임 이름을 넣어 주세요</span>';
+  try { const id = await call('bh_event_save', { d }); CUR = { id }; await reload(); $('sm').textContent = '저장했습니다'; }
+  catch (e) { $('sm').innerHTML = `<span style="color:#b3261e">${E(e.message)}</span>`; }
+}
+async function reload() { EVENTS = await call('bh_admin_events'); pick(CUR?.id || EVENTS[0]?.id); }
+
+const ST = ['신청', '입금확인', '참석', '취소'];
+async function apps() {
+  if (!CUR.id) return $('apps').innerHTML = '<p class="cnt">모임을 저장하면 신청자 명단이 여기에 나옵니다.</p>';
+  const list = await call('bh_app_list', { eid: CUR.id });
+  const c = s => list.filter(a => a.status === s).length;
+  $('apps').innerHTML = `<h2>신청자 <span class="cnt">신청 ${c('신청')} · 입금확인 ${c('입금확인')} · 참석 ${c('참석')} · 취소 ${c('취소')}${CUR.capacity ? ' · 정원 ' + CUR.capacity : ''}</span>
+      <button class="btn ghost sm" id="csv">명단 복사</button></h2>
+    ${list.length ? `<table><tr><th>#</th><th>이름</th><th>연락처</th><th>기대하는 점</th><th style="width:110px">상태</th><th style="width:150px">메모</th><th></th></tr>
+    ${list.map((a, i) => `<tr><td>${i + 1}</td><td>${E(a.name)}</td><td>${E(a.phone.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3'))}</td><td>${E(a.expect)}</td>
+      <td><select data-id="${a.id}" class="st">${ST.map(s => `<option${a.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td><input data-id="${a.id}" class="memo" value="${E(a.memo)}"></td><td><button class="x" data-id="${a.id}" data-n="${E(a.name)}">삭제</button></td></tr>`).join('')}</table>`
+    : '<p class="cnt">아직 신청자가 없습니다.</p>'}`;
+  $('apps').querySelectorAll('.st').forEach(s => s.onchange = async () => { await call('bh_app_update', { rid: s.dataset.id, new_status: s.value }); EVENTS = await call('bh_admin_events'); side(); apps(); });
+  $('apps').querySelectorAll('.memo').forEach(m => m.onchange = () => call('bh_app_update', { rid: m.dataset.id, new_memo: m.value }));
+  $('apps').querySelectorAll('.x').forEach(b => b.onclick = async () => { if (!confirm(`${b.dataset.n} 님 신청을 삭제할까요?`)) return; await call('bh_app_delete', { rid: b.dataset.id }); apps(); });
+  $('csv').onclick = () => { navigator.clipboard.writeText(['이름\t연락처\t상태\t기대하는 점\t메모', ...list.map(a => [a.name, a.phone, a.status, a.expect, a.memo].map(s => String(s || '').replace(/\s+/g, ' ')).join('\t'))].join('\n')); $('csv').textContent = '복사됨 (시트에 붙여넣기)'; };
+}
+
+$('new').onclick = () => pick(null);
+$('chpw').onclick = async () => {
+  try { await call('bh_set_pw', { new_pw: $('npw').value }); PW = $('npw').value; sessionStorage.setItem('bh_pw', PW); $('npw').value = ''; alert('바꿨습니다'); }
+  catch (e) { alert(e.message); }
+};
+</script>
+</body>
+</html>

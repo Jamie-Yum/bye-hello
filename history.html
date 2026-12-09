@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지난 모임 — 바이,헬로.</title>
+<meta property="og:title" content="지난 모임 — 바이,헬로.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./">bye<i>,</i> hello.</a>
+  <nav><a href="./#about" class="hide-m">소개</a><a href="./#how" class="hide-m">진행 방식</a><a href="./#now">모임 신청</a><a href="history.html" class="on">지난 모임</a></nav>
+</div></header>
+
+<section><div class="wrap">
+  <div class="sec-label">History</div>
+  <h2 class="sec-title">함께 돌아보고 나아간 시간들</h2>
+  <p class="sec-desc">2022년 겨울 첫 연말회고부터 지금까지의 바이,헬로.</p>
+  <div class="timeline" id="list"><p class="sec-desc">불러오는 중…</p></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><a class="logo" href="./">bye<i>,</i> hello.</a><p style="margin-top:8px">돌아보고 나아갑니다</p></div>
+  <div><a href="./#now">다가오는 모임</a> · <a href="https://instagram.com/jamie_journeyer" target="_blank" rel="noopener">Instagram</a></div>
+</div></footer>
+
+<script src="site.js"></script>
+<script>
+(async () => {
+  const E = BH.esc, done = (await BH.events()).filter(e => e.status === 'done');
+  document.getElementById('list').innerHTML = done.length ? done.map(e => `
+    <article class="hist">
+      <div class="no">${e.no ? String(e.no).padStart(2, '0') : '·'}<small>${E(e.kind)}</small></div>
+      <div><h3>${E(e.title)}</h3>
+        <div class="meta">${[BH.date(e.starts_on), e.time_text, e.place].filter(Boolean).map(E).join(' · ')}</div>
+        <p>${E(e.summary)}</p>
+        ${(e.photos || []).length ? `<div class="photos">${e.photos.map(u => `<img src="${E(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      </div>
+    </article>`).join('') : '<p class="sec-desc">아직 기록이 없습니다.</p>';
+})();
+</script>
+</body>
+</html>
