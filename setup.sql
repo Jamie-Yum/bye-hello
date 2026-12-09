@@ -1,11 +1,13 @@
 -- 바이,헬로. 홈페이지 DB (Supabase SQL Editor에서 실행, 다시 실행해도 됨)
--- 실행 전: 아래 'CHANGE_ME'를 관리자 비밀번호로 바꾸세요. 바꾼 파일은 저장소에 올리지 마세요.
+-- 실행 전: 아래 '여기에_비밀번호'를 관리자 비밀번호로 바꾸세요. 바꾼 파일은 저장소에 올리지 마세요.
 -- 테이블은 bh_ 접두어. 브라우저(anon)는 테이블에 직접 접근하지 못하고 아래 함수로만 읽고 씁니다.
+
+select set_config('bh.pw', '여기에_비밀번호', false);
 
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists bh_admin (id int primary key default 1 check (id = 1), pw_hash text not null);
-insert into bh_admin (id, pw_hash) values (1, extensions.crypt('CHANGE_ME', extensions.gen_salt('bf')))
+insert into bh_admin (id, pw_hash) values (1, extensions.crypt(current_setting('bh.pw'), extensions.gen_salt('bf')))
 on conflict (id) do nothing;
 
 create table if not exists bh_events (
