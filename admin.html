@@ -63,10 +63,10 @@ const E = BH.esc, $ = id => document.getElementById(id);
 let PW = sessionStorage.getItem('bh_pw') || '', EVENTS = [], CUR = null;
 const call = (fn, a = {}) => BH.rpc(fn, { pw: PW, ...a });
 const FIELDS = [
-  ['no', '회차', 'number'], ['status', '상태', 'status'], ['title', '모임 이름', 'text', 'full'], ['kind', '종류 (연말회고·신년계획…)', 'text'],
+  ['no', '회차', 'number'], ['status', '상태', 'status'], ['title', '모임 이름', 'text', 'full'], ['subtitle', '부제 (예: 바이헬로의 시작)', 'text', 'full'], ['kind', '종류 (연말회고·신년계획…)', 'text'],
   ['starts_on', '날짜', 'date'], ['time_text', '시간 (예: 13:00~17:00)', 'text'], ['deadline', '신청 마감일', 'date'],
   ['place', '장소', 'text'], ['place_url', '장소 지도 링크', 'text'], ['capacity', '정원', 'number'], ['fee', '참가비(원)', 'number'],
-  ['summary', '소개 문구', 'area', 'full'], ['program', '진행 순서 (한 줄에 하나)', 'lines', 'full'], ['provides', '제공 (워크북·간식…)', 'text'],
+  ['summary', '소개 문구', 'area', 'full'], ['records', '기록 (회차별 일시·장소 등, 한 줄에 하나)', 'lines', 'full'], ['program', '진행 순서 (한 줄에 하나)', 'lines', 'full'], ['provides', '제공 (워크북·간식…)', 'text'],
   ['refund', '환불 규정', 'text'], ['notice', '신청 완료 후 안내 (입금 계좌 등 · 신청자에게만 보임)', 'area', 'full'], ['workbooks', '워크북 이미지 주소 (한 줄에 하나)', 'lines', 'full'], ['photos', '대화 사진 주소 (한 줄에 하나)', 'lines', 'full']
 ];
 

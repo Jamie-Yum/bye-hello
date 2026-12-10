@@ -46,6 +46,8 @@ create table if not exists bh_applications (
 );
 
 alter table bh_events add column if not exists workbooks jsonb default '[]'::jsonb;
+alter table bh_events add column if not exists subtitle text default '';
+alter table bh_events add column if not exists records jsonb default '[]'::jsonb;
 
 alter table bh_admin enable row level security;
 alter table bh_events enable row level security;
@@ -117,7 +119,8 @@ begin
     deadline = nullif(d->>'deadline','')::date, status = coalesce(d->>'status','soon'),
     summary = coalesce(d->>'summary',''), program = coalesce(d->'program','[]'::jsonb),
     provides = coalesce(d->>'provides',''), refund = coalesce(d->>'refund',''), notice = coalesce(d->>'notice',''),
-    photos = coalesce(d->'photos','[]'::jsonb), workbooks = coalesce(d->'workbooks','[]'::jsonb), updated_at = now()
+    photos = coalesce(d->'photos','[]'::jsonb), workbooks = coalesce(d->'workbooks','[]'::jsonb),
+    subtitle = coalesce(d->>'subtitle',''), records = coalesce(d->'records','[]'::jsonb), updated_at = now()
   where id = rid;
   return rid;
 end $$;

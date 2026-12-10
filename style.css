@@ -154,3 +154,24 @@ footer .logo { color: #fff; }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-end; }
 footer a { color: #fff; }
 footer .admin-link { color: #8793ab; }
+
+/* 글 · 목록 */
+.prose { max-width: 720px; margin-top: 8px; }
+.prose p { color: var(--sub); font-size: 17px; margin-top: 14px; }
+.prose p b { color: var(--ink); }
+.quote { font-family: var(--serif); color: var(--navy) !important; font-size: 19px; line-height: 1.6; margin-top: 26px; }
+.sub-title { font-size: 19px; color: var(--navy); margin: 46px 0 14px; }
+.values { display: flex; flex-wrap: wrap; gap: 10px; }
+.values span { background: var(--navy); color: #fff; border-radius: 999px; padding: 10px 20px; font-size: 15px; }
+.tl { list-style: none; margin-top: 6px; color: var(--sub); font-size: 15px; columns: 2; }
+.tl b { color: var(--navy); margin-right: 6px; }
+.checks { list-style: none; margin-top: 26px; display: grid; gap: 10px; }
+.checks.two { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
+@media (max-width: 640px) { .checks.two { grid-template-columns: 1fr; } }
+.checks li { padding-left: 26px; position: relative; color: var(--ink); }
+.checks li::before { content: '✓'; position: absolute; left: 0; color: var(--warm); font-weight: 700; }
+.hist .subtitle { color: var(--warm); font-weight: 600; font-size: 14px; margin-top: 2px; }
+.hist .records { list-style: none; margin: 10px 0 4px; font-size: 14px; color: var(--sub); border-left: 2px solid var(--line); padding-left: 12px; }
+.hist .records li { padding: 2px 0; }
+.hist .prog { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hist .prog span { font-size: 13px; background: var(--bg); border-radius: 999px; padding: 4px 11px; color: var(--navy); }
