@@ -153,3 +153,4 @@ footer { background: var(--navy); color: #aab4c8; padding: 54px 0; font-size: 14
 footer .logo { color: #fff; }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-end; }
 footer a { color: #fff; }
+footer .admin-link { color: #8793ab; }
