@@ -17,8 +17,7 @@ img { max-width: 100%; display: block; }
 /* 상단 */
 .nav { position: sticky; top: 0; z-index: 10; background: rgba(247, 244, 238, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.logo { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--navy); text-decoration: none; letter-spacing: -.01em; }
-.logo i { color: var(--warm); font-style: normal; }
+.logo { font-family: Pretendard, sans-serif; font-weight: 800; font-size: 21px; color: #111; text-decoration: none; letter-spacing: -.03em; }
 .nav nav { display: flex; gap: 22px; font-size: 15px; }
 .nav nav a { text-decoration: none; color: var(--sub); }
 .nav nav a:hover, .nav nav a.on { color: var(--navy); }
@@ -35,8 +34,7 @@ img { max-width: 100%; display: block; }
 /* 첫 화면 */
 .hero { padding: 110px 0 90px; }
 .hero .eyebrow { color: var(--warm); font-weight: 600; letter-spacing: .08em; font-size: 14px; }
-.hero h1 { font-family: var(--serif); font-size: clamp(46px, 9vw, 92px); line-height: 1.1; color: var(--navy); margin: 18px 0 22px; letter-spacing: -.02em; }
-.hero h1 .bye { opacity: .45; }
+.hero h1 { font-family: Pretendard, sans-serif; font-weight: 800; font-size: clamp(54px, 13vw, 128px); line-height: 1; color: #111; margin: 22px 0 26px; letter-spacing: -.04em; }
 .hero p.lead { font-size: clamp(17px, 2.2vw, 21px); color: var(--sub); max-width: 560px; }
 .hero .cta { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
 
