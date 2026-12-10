@@ -28,7 +28,8 @@ create table if not exists bh_events (
   provides text default '',
   refund text default '',
   notice text default '',              -- 신청 완료 화면에 보여줄 안내 (입금 방법 등)
-  photos jsonb default '[]'::jsonb,    -- 이미지 주소 목록
+  photos jsonb default '[]'::jsonb,    -- 대화 사진 주소 목록
+  workbooks jsonb default '[]'::jsonb, -- 워크북 이미지 주소 목록
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -43,6 +44,8 @@ create table if not exists bh_applications (
   memo text default '',
   created_at timestamptz default now()
 );
+
+alter table bh_events add column if not exists workbooks jsonb default '[]'::jsonb;
 
 alter table bh_admin enable row level security;
 alter table bh_events enable row level security;
@@ -114,7 +117,7 @@ begin
     deadline = nullif(d->>'deadline','')::date, status = coalesce(d->>'status','soon'),
     summary = coalesce(d->>'summary',''), program = coalesce(d->'program','[]'::jsonb),
     provides = coalesce(d->>'provides',''), refund = coalesce(d->>'refund',''), notice = coalesce(d->>'notice',''),
-    photos = coalesce(d->'photos','[]'::jsonb), updated_at = now()
+    photos = coalesce(d->'photos','[]'::jsonb), workbooks = coalesce(d->'workbooks','[]'::jsonb), updated_at = now()
   where id = rid;
   return rid;
 end $$;

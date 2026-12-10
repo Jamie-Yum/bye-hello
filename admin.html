@@ -67,7 +67,7 @@ const FIELDS = [
   ['starts_on', '날짜', 'date'], ['time_text', '시간 (예: 13:00~17:00)', 'text'], ['deadline', '신청 마감일', 'date'],
   ['place', '장소', 'text'], ['place_url', '장소 지도 링크', 'text'], ['capacity', '정원', 'number'], ['fee', '참가비(원)', 'number'],
   ['summary', '소개 문구', 'area', 'full'], ['program', '진행 순서 (한 줄에 하나)', 'lines', 'full'], ['provides', '제공 (워크북·간식…)', 'text'],
-  ['refund', '환불 규정', 'text'], ['notice', '신청 완료 후 안내 (입금 계좌 등 · 신청자에게만 보임)', 'area', 'full'], ['photos', '사진 주소 (한 줄에 하나)', 'lines', 'full']
+  ['refund', '환불 규정', 'text'], ['notice', '신청 완료 후 안내 (입금 계좌 등 · 신청자에게만 보임)', 'area', 'full'], ['workbooks', '워크북 이미지 주소 (한 줄에 하나)', 'lines', 'full'], ['photos', '대화 사진 주소 (한 줄에 하나)', 'lines', 'full']
 ];
 
 async function login(pw) {
@@ -84,7 +84,7 @@ function side() {
 }
 
 function pick(id) {
-  CUR = EVENTS.find(e => e.id === id) || { status: 'soon', capacity: 10, fee: 30000, program: [], photos: [], refund: '모임 1일 전·당일 취소는 환불 불가', provides: '워크북, 간식, 음료' };
+  CUR = EVENTS.find(e => e.id === id) || { status: 'soon', capacity: 10, fee: 30000, program: [], photos: [], workbooks: [], refund: '모임 1일 전·당일 취소는 환불 불가', provides: '워크북, 간식, 음료' };
   side();
   const v = k => Array.isArray(CUR[k]) ? CUR[k].join('\n') : (CUR[k] ?? '');
   $('edit').innerHTML = `<h2>${CUR.id ? '모임 정보' : '새 모임'} ${CUR.id ? `<a class="sm" href="apply.html?e=${CUR.id}" target="_blank">신청 페이지 ↗</a>` : ''}</h2>

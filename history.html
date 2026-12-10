@@ -29,18 +29,26 @@
 <script src="site.js"></script>
 <script>
 (async () => {
-  const E = BH.esc, done = (await BH.events()).filter(e => e.status === 'done');
+  const E = BH.esc, done = (await BH.events()).filter(e => e.status === 'done'), MAX = 5;
+  const sets = e => {
+    const w = e.workbooks || [], p = e.photos || [];
+    if (!w.length && !p.length) return '';
+    return `<div class="sets${w.length && p.length ? '' : ' only'}">
+      ${w.length ? `<div><div class="set-label">워크북</div><div class="wb">${w.map((u, i) => `<button data-e="${E(e.id)}" data-s="workbooks" data-i="${i}"><img src="${E(u)}" alt="${E(e.title)} 워크북" loading="lazy"></button>`).join('')}</div></div>` : ''}
+      ${p.length ? `<div><div class="set-label">대화의 순간 · ${p.length}장</div><div class="photos">${p.slice(0, MAX).map((u, i) => `<button data-e="${E(e.id)}" data-s="photos" data-i="${i}"><img src="${E(u)}" alt="${E(e.title)} 사진 ${i + 1}" loading="lazy">${i === MAX - 1 && p.length > MAX ? `<span class="more">+${p.length - MAX}</span>` : ''}</button>`).join('')}</div></div>` : ''}
+    </div>`;
+  };
   document.getElementById('list').innerHTML = done.length ? done.map(e => `
     <article class="hist">
       <div class="no">${e.no ? String(e.no).padStart(2, '0') : '·'}<small>${E(e.kind)}</small></div>
       <div><h3>${E(e.title)}</h3>
         <div class="meta">${[BH.date(e.starts_on), e.time_text, e.place].filter(Boolean).map(E).join(' · ')}</div>
         <p>${E(e.summary)}</p>
-        ${(e.photos || []).length ? `<div class="photos">${e.photos.slice(0, 6).map((u, i) => `<button data-e="${E(e.id)}" data-i="${i}"><img src="${E(u)}" alt="${E(e.title)} 사진 ${i + 1}" loading="lazy">${i === 5 && e.photos.length > 6 ? `<span class="more">+${e.photos.length - 6}</span>` : ''}</button>`).join('')}</div>` : ''}
+        ${sets(e)}
       </div>
     </article>`).join('') : '<p class="sec-desc">아직 기록이 없습니다.</p>';
-  document.querySelectorAll('.photos button').forEach(b => b.onclick = () => {
-    const e = done.find(x => x.id === b.dataset.e); let i = +b.dataset.i;
+  document.querySelectorAll('.sets button').forEach(b => b.onclick = () => {
+    const ev = done.find(x => x.id === b.dataset.e), e = { title: ev.title + (b.dataset.s === 'workbooks' ? ' 워크북' : ''), photos: ev[b.dataset.s] }; let i = +b.dataset.i;
     const lb = document.createElement('div'); lb.className = 'lb';
     lb.innerHTML = '<img><button class="x" aria-label="닫기">×</button><button class="pv" aria-label="이전">‹</button><button class="nx" aria-label="다음">›</button><div class="cap"></div>';
     const show = () => { lb.querySelector('img').src = e.photos[i]; lb.querySelector('.cap').textContent = `${e.title} · ${i + 1} / ${e.photos.length}`; };
